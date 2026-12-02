@@ -50,6 +50,7 @@ const cleanup = {
   verificationIds: [],
   reportIds: [],
   profileRestores: [],
+  conversationRestores: [],
 };
 
 async function main() {
@@ -153,6 +154,12 @@ async function main() {
   assert.equal(profileAfter.is_admin, false);
   pass("student cannot escalate to admin");
 
+  const { data: beforeProfile } = await service
+    .from("profiles")
+    .select("bio,verification_status,verification_kind")
+    .eq("id", studentId)
+    .single();
+
   const { data: savedProfile, error: profileUpdateError } = await student.supabase
     .from("profiles")
     .update({ bio: "RLS test bio update." })
@@ -161,7 +168,7 @@ async function main() {
     .single();
   assert.ifError(profileUpdateError);
   assert.equal(savedProfile.bio, "RLS test bio update.");
-  cleanup.profileRestores.push({ id: studentId });
+  cleanup.profileRestores.push({ id: studentId, ...beforeProfile });
   pass("student can update their own safe profile fields");
 
   const { data: ownApplications, error: ownApplicationsError } = await student.supabase
@@ -250,6 +257,12 @@ async function main() {
   assert.ok(foreignInsertError, "message insert outside conversation should fail");
   pass("non-participant cannot insert into another conversation");
 
+  const { data: beforeConversation } = await service
+    .from("conversations")
+    .select("last_message_at")
+    .eq("id", "40000000-0000-4000-8000-000000000002")
+    .single();
+
   const { data: testMessage, error: messageInsertError } = await student.supabase
     .from("messages")
     .insert({
@@ -261,6 +274,10 @@ async function main() {
     .single();
   assert.ifError(messageInsertError);
   cleanup.messageIds.push(testMessage.id);
+  cleanup.conversationRestores.push({
+    id: "40000000-0000-4000-8000-000000000002",
+    last_message_at: beforeConversation.last_message_at,
+  });
   pass("participant can insert a message");
 
   const { data: ownVerification, error: ownVerificationError } =
@@ -373,17 +390,21 @@ async function cleanupTestData() {
   for (const id of cleanup.reportIds) {
     await service.from("reports").delete().eq("id", id);
   }
+  for (const restore of cleanup.conversationRestores) {
+    await service
+      .from("conversations")
+      .update({ last_message_at: restore.last_message_at })
+      .eq("id", restore.id);
+  }
   for (const restore of cleanup.profileRestores) {
     await service
       .from("profiles")
-      .update({ bio: "BS Computer Applications student at MSU-IIT. Available for tutoring, tech support, and design work around Tibanga." })
+      .update({
+        bio: restore.bio,
+        verification_status: restore.verification_status,
+        verification_kind: restore.verification_kind,
+      })
       .eq("id", restore.id);
-  }
-  if (cleanup.verificationIds.length > 0) {
-    await service
-      .from("profiles")
-      .update({ verification_status: "verified", verification_kind: "student_id" })
-      .eq("id", (await signIn("demo.student@oddjobs.test")).user.id);
   }
 }
 
