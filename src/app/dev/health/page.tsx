@@ -84,6 +84,15 @@ export default async function HealthPage() {
 
         <BrowserHealth />
 
+        <p className="text-sm">
+          <a
+            href="/dev/data"
+            className="font-medium text-brand-orange underline-offset-4 hover:underline"
+          >
+            Open the local data dashboard
+          </a>
+        </p>
+
         <p className="text-xs leading-5 text-white/50">
           Open this page in development only. It is disabled in production
           builds.

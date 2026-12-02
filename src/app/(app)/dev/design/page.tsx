@@ -264,6 +264,14 @@ export default function DesignPreviewPage() {
           The five-tab bottom navigation is live in this shell. The Discover,
           Jobs, Post, Messages, and Profile screens are built in Phase 2.
         </p>
+        <p className="mt-3 text-sm">
+          <a
+            href="/dev/data"
+            className="font-medium text-brand-orange underline-offset-4 hover:underline"
+          >
+            Open the local data dashboard
+          </a>
+        </p>
       </section>
     </div>
   );
