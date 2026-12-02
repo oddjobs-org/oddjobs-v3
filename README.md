@@ -1,9 +1,11 @@
-# oddJobs / addJobs 🎓💼
+# OddJobs v3
 
-> **Hyperlocal Student Workforce Marketplace for MSU-IIT**  
-> *CONNECT. WORK. EARN.* — Connecting students, people, and campus businesses.
+> **Hyperlocal job marketplace for Iligan City, launching at MSU-IIT**  
+> *CONNECT. WORK. EARN.*
 
-`oddJobs` (also referred to as `addJobs`) is a student-first hyperlocal gig and workforce marketplace built for Mindanao State University – Iligan Institute of Technology (MSU-IIT). It addresses the friction students face finding flexible, trusted micro-gigs within their campus ecosystem while allowing campus departments, student organizations, peers, and local community members to safely delegate short-term tasks and projects.
+**v3 revamp in progress.** This checkout is the isolated v3 rebuild. The legacy localStorage app remains in the workspace `oddjobs/` checkout; this repo adds Supabase Auth/Postgres/Realtime/Storage, the new app shell, and the brochure brand system. See `docs/oddjobs-webapp-revamp-plan.md` and `PRODUCT.md`.
+
+The sections below still describe the legacy app's feature set; the v3 target and phase plan live in the revamp document.
 
 ---
 
@@ -121,6 +123,38 @@ Validate code style and TypeScript correctness:
 ```bash
 npm run lint
 ```
+
+### Supabase (v3)
+
+The v3 revamp stores accounts, jobs, applications, agreements, messages, reviews, verification requests, disputes, and reports in Supabase.
+
+1. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_DB_PASSWORD`.
+2. Link the CLI and apply migrations:
+
+```bash
+supabase link --project-ref <project-ref>
+supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+```
+
+3. Seed the synthetic demo data:
+
+```bash
+npm run seed
+```
+
+4. Run the RLS deny-path checks:
+
+```bash
+npm run rls:test
+```
+
+5. Regenerate database types after schema changes:
+
+```bash
+supabase gen types typescript --project-id <project-ref> --schema public > src/types/database.ts
+```
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be exposed with `NEXT_PUBLIC_`. The seed script creates demo accounts with `DEMO_PASSWORD` (default `OddJobsDemo2026!`). All seeded names, businesses, messages, and payouts are synthetic.
 
 ---
 

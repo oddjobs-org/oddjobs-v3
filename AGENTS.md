@@ -18,12 +18,14 @@ for MSU-IIT, built as the MVP for **BCA172 – Technopreneurship**.
 
 ### The legacy app has no backend
 
-> **Revamp in progress (Phase 0).** The target architecture is Supabase
+> **Revamp in progress (Phase 1).** The target architecture is Supabase
 > Auth/Postgres/Realtime/Storage. Phase 0 added the Supabase project, clients,
 > `src/proxy.ts`, brand tokens, and a dev-only shell at `/dev/design` and
-> `/dev/health`. The legacy localStorage app still serves `/` until Phase 2.
-> See `docs/oddjobs-webapp-revamp-plan.md` and `PRODUCT.md`. This section
-> describes the legacy app, not the target architecture.
+> `/dev/health`. Phase 1 added the schema, RLS policies, RPCs, storage buckets,
+> demo seed, generated types, and RLS tests. The legacy localStorage app still
+> serves `/` until Phase 2. See `docs/oddjobs-webapp-revamp-plan.md` and
+> `PRODUCT.md`. This section describes the legacy app, not the target
+> architecture.
 
 This is the single most important fact about the legacy app.
 
@@ -54,7 +56,19 @@ npm run lint    # eslint src public/sw.js
 | --- | --- |
 | `npm run lint` | **Scoped on purpose.** It runs `eslint src public/sw.js`, **not** `eslint .` — the flat config in `eslint.config.mjs` has no `ignores`, so `eslint .` also sweeps in `.next/` build output plus the vendored `cli/` and `public/oddjobs-cli.js`, producing thousands of bogus errors. |
 | `npm run lint` | **Never** change this back to `next lint` — Next 16 removed the subcommand, and the CLI then treats `lint` as a project directory and fails with `Invalid project directory provided`. |
-| — | **There is no test script.** Verify with `npx tsc --noEmit` + `npm run lint` + `npm run build`. |
+| `npm run seed` | Creates the demo accounts and synthetic marketplace data. Requires `.env.local` with the service role key. |
+| `npm run rls:test` | Deny-path checks for every RLS boundary. Requires the seeded demo accounts. |
+| — | There is no unit-test framework. Verify with `npm run rls:test` + `npx tsc --noEmit` + `npm run lint` + `npm run build`. |
+
+### Supabase data layer (v3)
+
+- Migrations live in `supabase/migrations/` and are applied with `supabase db push --remote --password "$SUPABASE_DB_PASSWORD"`.
+- `npm run seed` creates the synthetic demo users and marketplace rows. It is idempotent.
+- `npm run rls:test` signs in as the demo student, requester, and admin and checks the deny paths.
+- `src/types/database.ts` is generated from the linked project. Regenerate it after every schema change.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-only. Never expose it with `NEXT_PUBLIC_`.
+- RLS is enabled on every public table. Access checks use `private.is_admin()` and `private.is_conversation_participant()`; do not bypass them with a service-role client in app code.
+- The security advisor reports `authenticated_security_definer_function_executable` for the 13 public RPCs. This is intentional: each function checks `auth.uid()`, ownership, and role before mutating. It must never be changed to a bare `SECURITY DEFINER` without those checks.
 
 Type checking: `npx tsc --noEmit` (strict mode is on; `noEmit: true`).
 

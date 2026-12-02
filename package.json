@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src public/sw.js"
+    "lint": "eslint src public/sw.js",
+    "seed": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "rls:test": "node --env-file=.env.local scripts/rls-test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

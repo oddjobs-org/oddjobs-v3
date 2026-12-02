@@ -2,9 +2,10 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 import { getSupabaseConfig } from "./config";
 
-let browserClient: SupabaseClient | undefined;
+let browserClient: SupabaseClient<Database> | undefined;
 
 export function createClient() {
   const { url, publishableKey } = getSupabaseConfig();
@@ -15,6 +16,6 @@ export function createClient() {
     );
   }
 
-  browserClient ??= createBrowserClient(url, publishableKey);
+  browserClient ??= createBrowserClient<Database>(url, publishableKey);
   return browserClient;
 }

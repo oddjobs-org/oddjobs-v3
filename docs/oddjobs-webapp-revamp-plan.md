@@ -1,8 +1,9 @@
 # OddJobs Web App Revamp Plan
 
 **Project:** oddjobs.joalvergs.tech · BCA172 Technopreneurship
-**Status:** Proposed plan, not yet implemented
-**Product truth:** `oddjobs/PRODUCT.md`
+**Status:** Phase 0 and Phase 1 implemented in `oddjobs-v3`; Phase 2 next
+**Repo:** https://github.com/oddjobs-org/oddjobs-v3
+**Product truth:** `PRODUCT.md`
 **Visual reference:** `docs/brochure/oddjobs-brochure-mock-outside.png`, `docs/brochure/oddjobs-brochure-mock-inside.png`
 
 ---
