@@ -147,8 +147,10 @@ The v3 app uses a separate DNS record from the legacy app:
 Current Supabase project: `dklbuqffakojpsnldjhs` in `ap-southeast-2` (Sydney).
 All migrations are applied and the demo seed is loaded.
 
-The app is deployed to `https://oddjobs-v3.vercel.app`; the custom domain is
-waiting on the DNS record below.
+The app is live at `https://v3.oddjobs.joalvergs.tech`. The Vercel project
+also has the protected `https://oddjobs-v3.vercel.app` URL.
+
+For a fresh environment:
 
 1. Set `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project. The service
@@ -161,6 +163,10 @@ waiting on the DNS record below.
    `cname.vercel-dns.com`).
 5. Keep email confirmation disabled for the demo, or document the change.
 6. Deploy the schema before the app; keep the previous deployment as rollback.
+
+The current production deployment was uploaded with `vercel --prod`. The
+Vercel Git integration still needs the GitHub app to grant
+`oddjobs-org/oddjobs-v3`; until then, use the same CLI deploy after each push.
 
 The Supabase free tier can pause after inactivity. Wake the project before a
 demo.

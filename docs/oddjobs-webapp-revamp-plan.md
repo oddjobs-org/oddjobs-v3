@@ -1,7 +1,7 @@
 # OddJobs Web App Revamp Plan
 
 **Project:** oddjobs.joalvergs.tech · BCA172 Technopreneurship
-**Status:** Phases 0–4 implemented in `oddjobs-v3`; Phase 5 code, docs, and manual smoke checks complete. The new Supabase project is migrated and seeded, `rls:test` plus `flow:test` pass, and the app is deployed to Vercel. Only the `v3.oddjobs.joalvergs.tech` DNS record remains.
+**Status:** Phases 0–4 implemented in `oddjobs-v3`; Phase 5 code, docs, and smoke checks complete. The new Supabase project is migrated and seeded, `rls:test` plus `flow:test` pass, and the app is live at `https://v3.oddjobs.joalvergs.tech`.
 **Repo:** https://github.com/oddjobs-org/oddjobs-v3
 **Product truth:** `PRODUCT.md`
 **Visual reference:** `docs/brochure/oddjobs-brochure-mock-outside.png`, `docs/brochure/oddjobs-brochure-mock-inside.png`
