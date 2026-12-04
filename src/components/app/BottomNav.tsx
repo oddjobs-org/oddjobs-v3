@@ -19,7 +19,13 @@ const tabs = [
   { href: "/profile", label: "Profile", icon: User, primary: false },
 ] as const;
 
-export function BottomNav() {
+export function BottomNav({
+  unreadCount = 0,
+  actionCount = 0,
+}: {
+  unreadCount?: number;
+  actionCount?: number;
+}) {
   const pathname = usePathname();
 
   return (
@@ -54,13 +60,25 @@ export function BottomNav() {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy",
+                "relative flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy",
                 active
                   ? "text-brand-orange"
                   : "text-white/60 hover:text-white",
               )}
             >
-              <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
+              <span className="relative">
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
+                {tab.href === "/messages" && unreadCount > 0 ? (
+                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-orange px-1 text-[9px] font-bold leading-none text-brand-navy">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                ) : null}
+                {tab.href === "/profile" && actionCount > 0 ? (
+                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-orange px-1 text-[9px] font-bold leading-none text-brand-navy">
+                    {actionCount > 9 ? "9+" : actionCount}
+                  </span>
+                ) : null}
+              </span>
               <span>{tab.label}</span>
             </Link>
           );

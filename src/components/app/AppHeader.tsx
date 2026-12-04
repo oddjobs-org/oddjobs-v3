@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { initials } from "@/lib/format";
 
-export function AppHeader() {
+type HeaderProfile = {
+  display_name: string;
+};
+
+export function AppHeader({ profile }: { profile: HeaderProfile | null }) {
   return (
     <header className="border-b border-brand-lineLight bg-brand-navy">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
+      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
           aria-label="OddJobs home"
@@ -12,9 +17,33 @@ export function AppHeader() {
         >
           <Logo className="text-[17px]" />
         </Link>
-        <span className="rounded-full border border-brand-lineLight px-3 py-1 text-xs font-medium text-white/70">
-          Iligan City
-        </span>
+
+        <div className="flex items-center gap-2">
+          <span className="hidden rounded-full border border-brand-lineLight px-3 py-1 text-xs font-medium text-white/70 sm:inline">
+            Iligan City
+          </span>
+
+          {profile ? (
+            <Link
+              href="/profile"
+              className="flex items-center gap-2 rounded-full border border-brand-lineLight bg-white/5 py-1 pl-1 pr-2.5 text-sm font-medium text-white/80 transition-colors hover:border-brand-orange/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-orange text-[11px] font-bold text-brand-navy">
+                {initials(profile.display_name)}
+              </span>
+              <span className="hidden max-w-[120px] truncate sm:inline">
+                {profile.display_name}
+              </span>
+            </Link>
+          ) : (
+            <Link
+              href="/auth/sign-in?next=/discover"
+              className="inline-flex h-9 items-center rounded-xl bg-brand-orange px-4 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-orangeSoft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );

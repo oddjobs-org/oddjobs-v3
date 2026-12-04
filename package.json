@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint src public/sw.js",
     "seed": "node --env-file=.env.local scripts/seed-demo.mjs",
-    "rls:test": "node --env-file=.env.local scripts/rls-test.mjs"
+    "rls:test": "node --env-file=.env.local scripts/rls-test.mjs",
+    "flow:test": "node --env-file=.env.local scripts/agreement-flow-test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
