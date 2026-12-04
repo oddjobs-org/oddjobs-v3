@@ -161,6 +161,15 @@ export default async function ProfilePage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {profile.is_admin ? (
+            <Link
+              href="/admin"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-brand-line px-4 text-sm font-semibold text-brand-navy"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Admin dashboard
+            </Link>
+          ) : null}
           <Link
             href={`/u/${profile.handle}`}
             className="inline-flex h-10 items-center rounded-xl border border-brand-line px-4 text-sm font-semibold text-brand-navy"

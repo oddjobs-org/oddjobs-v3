@@ -1,179 +1,184 @@
 # OddJobs v3
 
-> **Hyperlocal job marketplace for Iligan City, launching at MSU-IIT**  
-> *CONNECT. WORK. EARN.*
+Hyperlocal job marketplace for Iligan City, launching at MSU-IIT.
 
-**v3 revamp in progress.** This checkout is the isolated v3 rebuild. The legacy localStorage app remains in the workspace `oddjobs/` checkout; this repo adds Supabase Auth/Postgres/Realtime/Storage, the new app shell, and the brochure brand system. See `docs/oddjobs-webapp-revamp-plan.md` and `PRODUCT.md`.
+**CONNECT. WORK. EARN.**
 
-The sections below still describe the legacy app's feature set; the v3 target and phase plan live in the revamp document.
+This checkout is the shared-backend rebuild of OddJobs. The legacy
+`localStorage` app remains in the workspace `oddjobs/` checkout; v3 uses
+Supabase Auth, Postgres, Realtime, and Storage.
 
----
-
-## 📌 Technopreneurship BCA172 MVP Scope & Features
-
-This web application represents the functional Minimum Viable Product (MVP) developed for the **BCA172 - Technopreneurship** course. The platform is designed around three core pillars: **WORK**, **CONNECT**, and **EARN**.
-
-### 1. 🔍 Job Discovery & Exploration
-- **Tinder-style Gig Swipe (`SwipeHome`)**: Rapid, interactive card swiping interface to discover campus jobs, review budgets, skills, and deadlines with immediate action triggers (Apply, Bookmark, Pass).
-- **Categorized Job Marketplace (`JobListings`)**: Filter and search tasks across key campus domains:
-  - Web & Software Development
-  - Photography & Media
-  - Graphic Design & Illustration
-  - Academic Tutoring & Review
-  - Event Support & Ushering
-  - Errands, Moving & Logistics
-
-### 2. 🪪 Student Profile & Campus Verification
-- **Verified Student Credentials**: University domain verification (`@g.msuiit.edu.ph`), student ID validation, college/department association, and year level.
-- **Skill Badges & Availability**: Student showcase for technical, academic, and creative skills, along with real-time availability toggles (`Available`, `Busy`, `Flexible`).
-- **Reputation & Review System**: Transparent 5-star ratings and student peer reviews to foster trust within the campus community.
-
-### 3. 📝 Job Posting & Requisition (`PostJob`)
-- Intuitive modal and form workflow for students, student councils/organizations, and campus faculty to publish tasks.
-- Specification of budgets (PHP ₱), pricing models (`per job`, `per day`, `per hour`), required deliverables, and deadlines.
-
-### 4. 🤝 Digital Job Agreement & Milestone Tracking (`AgreementView`)
-- Formal digital contract workflow to protect both student freelancers and requesters against ghosting or wage disputes.
-- Explicit deliverable lists, deadline parameters, and revision policies.
-- Payment status tracking supporting campus-friendly options: **GCash**, **Cash on Campus**, and **Simulated Protected Payment**.
-- Work submission attachments and feedback/approval mechanisms.
-
-### 5. 🌐 Random Connect — Hyperlocal Networking (`RandomConnect`)
-- Controlled student social and networking layer facilitating serendipitous peer discovery.
-- Match verified MSU-IIT peers by shared technical interests, study topics, or creative hobbies.
-- Instant peer messaging with trust controls (safety reporting and moderation).
-
-### 6. 🛡️ Admin & Moderation Panel (`AdminDashboard`)
-- Centralized administrative console for campus moderators.
-- Student identity and ID verification approval queue.
-- Job listing oversight, flagged content reviews, and agreement dispute tracking.
-
-### 7. 🕷️ Automatic Career Page Import (`POST /api/crawl`)
-- Subscribing organizations paste their **public career page URL once** — no manual posting, no job board to log into.
-- **Polite crawler** (`src/lib/crawl/`) that reads only public, organization-owned pages.
-- **robots.txt honored** with the full status table: `429` ⇒ refuse, `5xx` ⇒ halt that origin, `401/403/404` ⇒ no restrictions (RFC 9309 / Google interpretation, via `robots-parser`).
-- **Ban avoidance**: one request at a time per origin, `1500ms` delay with ±25% jitter, `Crawl-delay` honored (refuses anything over 30s), exponential backoff on `5xx`, `Retry-After` honored on `429`, and hard-halt on Cloudflare challenge fingerprints or status `401/403/999/451`.
-- **Honest User-Agent** (`oddJobsCareerImporter/1.0 (+contact; email)`) so site operators can identify and allowlist the bot.
-- **SSRF guard**: rejects non-`http(s)`, credentialed URLs, and hostnames resolving to private/loopback/link-local/reserved addresses.
-- **Extraction ladder**: JSON-LD `JobPosting` → schema.org microdata → known ATS URL patterns → generic job-card selectors (`cheerio`).
-- Conditional re-fetching via `ETag` / `Last-Modified` (skips unchanged pages on `304`).
-- Imported postings merge into app state through `addJobs()` and persist to `localStorage`.
-
-### 8. 📱 Installable Progressive Web App
-- `src/app/manifest.ts` — installable manifest with `192x192` / `512x512` **any** and **maskable** icons (adaptive-mask safe zone).
-- **Service worker** (`public/sw.js`) — hand-written, dependency-free: cache-first for immutable `/_next/static`, stale-while-revalidate for navigations, bounded LRU runtime cache (60 entries), offline fallback to `/offline.html`. **Never caches `/api/*`.**
-- `appleWebApp` metadata, `viewport`/`themeColor` export, and a stray-registration-safe registrar (`src/components/RegisterSW.tsx`).
+Phase status, scope, and the remaining launch checklist live in
+`docs/oddjobs-webapp-revamp-plan.md`. Product truth lives in `PRODUCT.md`.
 
 ---
 
-## 🛠️ Tech Stack Overview
+## What is implemented
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, Turbopack support, React 19)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (Modern dark mode UI, glowing accent palettes, and responsive glassmorphism)
-- **Language**: [TypeScript](https://www.typescriptlang.org/) (Strictly-typed data structures for Users, Jobs, Agreements, and Applications)
-- **Icons**: [Lucide React](https://lucide.dev/) (Modern, clean icon pack)
-- **Interactive FX**: [canvas-confetti](https://www.npmjs.com/package/canvas-confetti) (Celebratory effects for completed agreements and job submissions)
+- Public landing page and `/discover`
+- `/jobs` search, category/barangay filters, sorting, save, apply
+- `/jobs/[id]` detail, apply flow, JobPosting structured data
+- `/post` job posting with validated server actions
+- Email/password auth, demo quick-start accounts, profile editing
+- Public profiles at `/u/[handle]`
+- 1:1 messages with Supabase Realtime
+- Agreements: accept application, submit work, approve, dispute
+- Two-way reviews with rating aggregation
+- Profile tabs for reviews, jobs, and agreements
+- Verification requests with private document upload
+- Reports for jobs and profiles
+- `/admin` moderation dashboard: verification, dispute, report, and audit
+  queues; role-guarded for `is_admin`
+- Installable PWA: manifest, service worker, offline fallback
+
+Payments and escrow are **simulated only**. OddJobs does not hold or move
+money. Verification is an admin-reviewed demo workflow, not an integration
+with university or government records.
 
 ---
 
-## 🚀 Getting Started
+## Stack
 
-### Prerequisites
+- Next.js 16 App Router, React 19, TypeScript strict, Tailwind 3.4
+- Supabase Auth, Postgres, Row Level Security, Realtime, Storage
+- Zod validation for server actions
+- `cheerio` + `robots-parser` for the existing crawler API
 
-- **Node.js**: v18.18.0 or later (v20+ recommended)
-- **npm** (or pnpm / yarn)
+---
 
-### Installation
-
-Clone the repository and install the project dependencies:
-
-```bash
-cd oddjobs-web
-npm install
-```
-
-### Development Server
-
-Start the local development server with Next.js Turbopack:
+## Setup
 
 ```bash
-npm run dev
+npm ci
+cp .env.example .env.local
+# fill in the Supabase URL, publishable key, service role key,
+# database password, and demo password
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
-
-### Production Build
-
-Create an optimized production build:
-
-```bash
-npm run build
-```
-
-Run the built production server locally:
-
-```bash
-npm run start
-```
-
-### Linting
-
-Validate code style and TypeScript correctness:
-
-```bash
-npm run lint
-```
-
-### Supabase (v3)
-
-The v3 revamp stores accounts, jobs, applications, agreements, messages, reviews, verification requests, disputes, and reports in Supabase.
-
-1. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_DB_PASSWORD`.
-2. Link the CLI and apply migrations:
+Migrations are applied from `supabase/migrations/`:
 
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
 ```
 
-3. Seed the synthetic demo data:
+Seed the deterministic demo data:
 
 ```bash
 npm run seed
 ```
 
-4. Run the RLS deny-path checks:
+Run the app:
 
 ```bash
-npm run rls:test
+npm run dev
 ```
 
-5. Regenerate database types after schema changes:
+Production build:
 
 ```bash
-supabase gen types typescript --project-id <project-ref> --schema public > src/types/database.ts
+npm run build
+npm run start
 ```
-
-`SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be exposed with `NEXT_PUBLIC_`. The seed script creates demo accounts with `DEMO_PASSWORD` (default `OddJobsDemo2026!`). All seeded names, businesses, messages, and payouts are synthetic.
 
 ---
 
-## 📂 Project Organization
+## Verification
 
-```text
-BCA172 - Technopreneurship/
-├── documentation/               # Course documents, MVP proposals, and Business Model Canvases
-│   ├── addJobs_Full_Core_Features_and_MVP_Scope.docx
-│   ├── addJobs_MVP_Canvas_Final_Tagline_Clean.pptx
-│   ├── business-model-canvas.docx
-│   └── OddJob_MVP_Proposal.docx
-├── reference_images/            # High-resolution design assets and reference screenshots
-└── oddjobs-web/                 # Next.js 15 Web Application
-    ├── src/
-    │   ├── app/                 # Next.js App Router (layout, page, global styling)
-    │   ├── components/          # Views: LandingPage, SwipeHome, JobListings, RandomConnect, etc.
-    │   ├── context/             # AppContext for state management and active tab switching
-    │   ├── data/                # Mock data representing MSU-IIT campus gigs and verified students
-    │   └── types/               # TypeScript interfaces (Job, User, DigitalAgreement, etc.)
-    └── public/                  # Brand logos, avatars, and static media
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run rls:test
+npm run flow:test
 ```
+
+`rls:test` and `flow:test` require a seeded project plus
+`SUPABASE_SERVICE_ROLE_KEY`. `rls:test` checks the deny paths for every table
+and RPC, including the admin queue and audit log.
+
+There is no unit-test framework. The required gates before a release are
+`tsc`, `lint`, `build`, `rls:test`, and `flow:test`.
+
+---
+
+## Routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Public landing page |
+| `/discover` | Signed-in discovery feed |
+| `/jobs` | Search and filters |
+| `/jobs/[id]` | Job detail, apply, save, report |
+| `/post` | Create a job |
+| `/messages` | Conversation list |
+| `/messages/[id]` | Realtime thread |
+| `/agreements/[id]` | Terms, work submission, approval, dispute, review |
+| `/profile` | Overview, edit, verification, reviews, jobs, agreements |
+| `/u/[handle]` | Public profile |
+| `/admin` | Admin-only moderation dashboard |
+| `/auth/sign-in`, `/auth/sign-up` | Auth |
+| `/dev/design`, `/dev/health`, `/dev/data` | Development only; 404 in production |
+
+---
+
+## Data and security
+
+- RLS is enabled on every public table. Access checks use
+  `private.is_admin()` and `private.is_conversation_participant()`.
+- Public RPCs are `security definer`, but each checks `auth.uid()`,
+  ownership, or admin role before mutating.
+- Admin decisions are written to `public.admin_audit_log` by database
+  triggers, so the record cannot be skipped by calling the RPC directly.
+- `verification-docs` is private. Owners and admins can read; the admin page
+  creates one-hour signed URLs.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-only. Never expose it with
+  `NEXT_PUBLIC_` or commit it.
+- Generated types live in `src/types/database.ts`. Regenerate them after every
+  schema change.
+
+---
+
+## Deployment
+
+The v3 app uses a separate DNS record from the legacy app:
+`v3.oddjobs.joalvergs.tech`.
+
+Current Supabase project: `dklbuqffakojpsnldjhs` in `ap-southeast-2` (Sydney).
+All migrations are applied and the demo seed is loaded.
+
+The app is deployed to `https://oddjobs-v3.vercel.app`; the custom domain is
+waiting on the DNS record below.
+
+1. Set `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project. The service
+   role key stays local; the app does not use it at runtime.
+2. Set the Supabase Auth site URL to
+   `https://v3.oddjobs.joalvergs.tech` and add the localhost/preview redirects.
+3. Attach `v3.oddjobs.joalvergs.tech` to the Vercel project.
+4. At Name.com, add a CNAME for host `v3.oddjobs` pointing to
+   `96d8dd5b762ddd5f.vercel-dns-017.com` (fallback:
+   `cname.vercel-dns.com`).
+5. Keep email confirmation disabled for the demo, or document the change.
+6. Deploy the schema before the app; keep the previous deployment as rollback.
+
+The Supabase free tier can pause after inactivity. Wake the project before a
+demo.
+
+---
+
+## Design
+
+The v3 interface uses the brochure identity: navy `#071B33`, orange `#FF8A1E`,
+white, flat cards, and orange icon tiles. It does not use the legacy
+zinc/amber glass system. See `DESIGN.md` for tokens, components, states, and
+motion.
+
+---
+
+## Known cleanup
+
+The legacy component island (`src/components/MainApp.tsx`, `AppContext.tsx`,
+`mockData.ts`, and the components they import) is unreachable from v3 routes.
+It should be removed before launch; it is intentionally left in place until
+the removal is approved.

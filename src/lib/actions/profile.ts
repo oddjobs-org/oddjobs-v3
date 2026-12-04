@@ -7,6 +7,14 @@ import { getCurrentProfile } from "@/lib/queries";
 import { profileSchema, verificationSchema } from "@/lib/validation";
 import type { FormState } from "./state";
 
+const VERIFICATION_DOC_MAX_BYTES = 10 * 1024 * 1024;
+const VERIFICATION_DOC_EXTENSIONS: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
 export async function updateProfile(
   _previous: FormState,
   formData: FormData,
@@ -80,17 +88,69 @@ export async function requestVerification(
     };
   }
 
+  const { data: pending } = await supabase
+    .from("verification_requests")
+    .select("id")
+    .eq("profile_id", userId)
+    .eq("status", "pending")
+    .maybeSingle();
+
+  if (pending) {
+    return {
+      error: "You already have a verification request waiting for review.",
+    };
+  }
+
+  const file = formData.get("document");
+  let documentUrl = parsed.data.document_url;
+  let uploadedPath: string | null = null;
+
+  if (file instanceof File && file.size > 0) {
+    const extension = VERIFICATION_DOC_EXTENSIONS[file.type];
+
+    if (!extension) {
+      return { error: "Upload a PNG, JPEG, WebP, or PDF file." };
+    }
+
+    if (file.size > VERIFICATION_DOC_MAX_BYTES) {
+      return { error: "Keep the document under 10 MB." };
+    }
+
+    uploadedPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { error: uploadError } = await supabase.storage
+      .from("verification-docs")
+      .upload(uploadedPath, bytes, {
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return { error: uploadError.message };
+    }
+
+    documentUrl = uploadedPath;
+  }
+
+  if (!documentUrl) {
+    return { error: "Upload a document or add a link for the reviewer." };
+  }
+
   const { error } = await supabase.from("verification_requests").insert({
     profile_id: userId,
     kind: parsed.data.kind,
     id_number: parsed.data.id_number,
-    document_url: parsed.data.document_url,
+    document_url: documentUrl,
   });
 
   if (error) {
+    if (uploadedPath) {
+      await supabase.storage.from("verification-docs").remove([uploadedPath]);
+    }
     return { error: error.message };
   }
 
   revalidatePath("/profile");
+  revalidatePath("/admin");
   return { success: true, message: "Verification request submitted." };
 }

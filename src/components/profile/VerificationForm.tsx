@@ -19,8 +19,9 @@ export function VerificationForm() {
       <div>
         <h2 className="font-display text-lg font-bold">Request verification</h2>
         <p className="mt-1 text-sm text-brand-muted">
-          Verification is reviewed by a moderator. Student IDs and business
-          permits are checked manually in this demo.
+          Verification is reviewed by a moderator. Upload a student ID or
+          business permit; documents stay private and are only visible to you
+          and moderators.
         </p>
       </div>
 
@@ -53,11 +54,27 @@ export function VerificationForm() {
           required
           error={state.fieldErrors?.id_number?.[0]}
         />
+        <label className="block space-y-1.5">
+          <span className="block text-sm font-medium text-brand-navy">
+            Document file
+          </span>
+          <input
+            name="document"
+            type="file"
+            accept=".png,.jpg,.jpeg,.webp,.pdf"
+            className="block w-full rounded-xl border border-brand-line bg-white px-3 py-2.5 text-sm text-brand-navy file:mr-3 file:rounded-lg file:border-0 file:bg-brand-mist file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-navy hover:file:bg-brand-mist/80 focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30"
+          />
+          <span className="block text-xs text-brand-muted">
+            PNG, JPEG, WebP, or PDF up to 10 MB.
+          </span>
+        </label>
+
         <Input
-          label="Document URL (optional)"
+          label="Or link to the document (optional)"
           name="document_url"
           type="url"
           placeholder="https://..."
+          hint="Use a link if the file is already hosted somewhere private."
           error={state.fieldErrors?.document_url?.[0]}
         />
 

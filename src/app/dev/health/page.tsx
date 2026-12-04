@@ -50,7 +50,7 @@ export default async function HealthPage() {
             Supabase health
           </h1>
           <p className="mt-2 text-sm text-white/70">
-            Development-only check for the Phase 0 client wiring.
+            Development-only check for the v3 Supabase client wiring.
           </p>
         </div>
 

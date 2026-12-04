@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { initials } from "@/lib/format";
 
 type HeaderProfile = {
   display_name: string;
+  is_admin: boolean;
 };
 
 export function AppHeader({ profile }: { profile: HeaderProfile | null }) {
@@ -22,6 +24,16 @@ export function AppHeader({ profile }: { profile: HeaderProfile | null }) {
           <span className="hidden rounded-full border border-brand-lineLight px-3 py-1 text-xs font-medium text-white/70 sm:inline">
             Iligan City
           </span>
+
+          {profile?.is_admin ? (
+            <Link
+              href="/admin"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand-lineLight px-3 text-xs font-semibold text-white/70 transition-colors hover:border-brand-orange/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Admin</span>
+            </Link>
+          ) : null}
 
           {profile ? (
             <Link

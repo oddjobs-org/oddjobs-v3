@@ -39,8 +39,8 @@ export default function DesignPreviewPage() {
           Design system
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-white/70">
-          Phase 0 preview for the OddJobs revamp. These tokens and components
-          are the base for the new app shell; product screens land in Phase 2.
+          Live tokens and components for the OddJobs v3 app. Product screens
+          use this system directly.
         </p>
       </header>
 
@@ -261,8 +261,8 @@ export default function DesignPreviewPage() {
           Navigation
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-          The five-tab bottom navigation is live in this shell. The Discover,
-          Jobs, Post, Messages, and Profile screens are built in Phase 2.
+          The five-tab bottom navigation is live. Discover, Jobs, Post,
+          Messages, Profile, agreements, and admin moderation are implemented.
         </p>
         <p className="mt-3 text-sm">
           <a

@@ -114,7 +114,7 @@ export default async function DataDashboardPage() {
           <div className="flex items-end justify-between gap-4">
             <h2 className="font-display text-2xl font-bold">Recent jobs</h2>
             <span className="text-sm font-medium text-brand-orange">
-              Jobs route ships in Phase 2
+              Live from the v3 database
             </span>
           </div>
 

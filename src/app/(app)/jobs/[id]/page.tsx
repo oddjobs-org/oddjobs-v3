@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { startConversation } from "@/lib/actions/messages";
 import { ApplyForm } from "@/components/jobs/ApplyForm";
 import { SaveJobButton } from "@/components/jobs/SaveJobButton";
+import { ReportForm } from "@/components/moderation/ReportForm";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -15,8 +17,37 @@ import {
   relativeTime,
 } from "@/lib/format";
 import { getCurrentProfile } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: job } = await supabase
+    .from("jobs")
+    .select("title,description")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!job) {
+    return { title: "Job not found · OddJobs" };
+  }
+
+  return {
+    title: `${job.title} · OddJobs`,
+    description: job.description.slice(0, 160),
+    openGraph: {
+      title: `${job.title} · OddJobs`,
+      description: job.description.slice(0, 160),
+      type: "website",
+    },
+  };
+}
 
 export default async function JobDetailPage({
   params,
@@ -72,8 +103,58 @@ export default async function JobDetailPage({
     application = applicationRow;
   }
 
+  const salaryUnit =
+    job.budget_unit === "hour"
+      ? "HOUR"
+      : job.budget_unit === "day"
+        ? "DAY"
+        : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: job.description,
+    datePosted: job.created_at,
+    ...(job.deadline ? { validThrough: `${job.deadline}T23:59:59+08:00` } : {}),
+    employmentType:
+      job.job_type === "part_time" ? "PART_TIME" : "CONTRACTOR",
+    hiringOrganization: {
+      "@type": "Organization",
+      name: requester?.display_name ?? "OddJobs",
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: job.barangay,
+        addressLocality: "Iligan City",
+        addressRegion: "Lanao del Norte",
+        addressCountry: "PH",
+      },
+    },
+    ...(job.budget > 0
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "PHP",
+            value: {
+              "@type": "QuantitativeValue",
+              value: job.budget,
+              ...(salaryUnit ? { unitText: salaryUnit } : {}),
+            },
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Link
         href="/jobs"
         className="inline-flex items-center gap-2 text-sm text-white/60 transition-colors hover:text-white"
@@ -315,6 +396,11 @@ export default async function JobDetailPage({
                 jobId={job.id}
                 userId={userId}
                 initialSaved={saved}
+              />
+              <ReportForm
+                targetType="job"
+                targetId={job.id}
+                label="Report this job"
               />
             </>
           ) : null}

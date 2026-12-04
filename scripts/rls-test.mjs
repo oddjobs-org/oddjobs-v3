@@ -49,6 +49,7 @@ const cleanup = {
   messageIds: [],
   verificationIds: [],
   reportIds: [],
+  auditTargetIds: [],
   profileRestores: [],
   conversationRestores: [],
 };
@@ -280,6 +281,16 @@ async function main() {
   });
   pass("participant can insert a message");
 
+  const { data: adminVisibleMessage, error: adminVisibleMessageError } =
+    await admin.supabase
+      .from("messages")
+      .select("id")
+      .eq("id", testMessage.id)
+      .maybeSingle();
+  assert.ifError(adminVisibleMessageError);
+  assert.equal(adminVisibleMessage?.id, testMessage.id);
+  pass("admin can read a message for moderation");
+
   const { data: ownVerification, error: ownVerificationError } =
     await student.supabase
       .from("verification_requests")
@@ -322,7 +333,27 @@ async function main() {
     { p_request_id: testVerificationId },
   );
   assert.ifError(adminVerificationRpcError);
+  cleanup.auditTargetIds.push(testVerificationId);
   pass("admin can approve verification");
+
+  const { data: verificationAudit, error: verificationAuditError } =
+    await admin.supabase
+      .from("admin_audit_log")
+      .select("action,target_id,actor_id")
+      .eq("target_id", testVerificationId);
+  assert.ifError(verificationAuditError);
+  assert.equal(verificationAudit.length, 1);
+  assert.equal(verificationAudit[0].action, "approve_verification");
+  assert.equal(verificationAudit[0].actor_id, admin.user.id);
+  pass("admin audit log records verification approval");
+
+  const { data: studentAudit, error: studentAuditError } = await student.supabase
+    .from("admin_audit_log")
+    .select("id")
+    .eq("target_id", testVerificationId);
+  assert.ifError(studentAuditError);
+  assert.equal(studentAudit.length, 0);
+  pass("non-admin cannot read audit log");
 
   const { data: studentReports, error: studentReportsError } =
     await student.supabase.from("reports").select("id");
@@ -361,7 +392,17 @@ async function main() {
     { p_report_id: testReportId, p_status: "reviewed" },
   );
   assert.ifError(adminReportError);
+  cleanup.auditTargetIds.push(testReportId);
   pass("admin can resolve reports");
+
+  const { data: reportAudit, error: reportAuditError } = await admin.supabase
+    .from("admin_audit_log")
+    .select("action,target_id")
+    .eq("target_id", testReportId);
+  assert.ifError(reportAuditError);
+  assert.equal(reportAudit.length, 1);
+  assert.equal(reportAudit[0].action, "resolve_report");
+  pass("admin audit log records report resolution");
 
   const { data: disputeRows, error: disputeError } = await admin.supabase
     .from("disputes")
@@ -375,6 +416,9 @@ async function main() {
 }
 
 async function cleanupTestData() {
+  for (const id of cleanup.auditTargetIds) {
+    await service.from("admin_audit_log").delete().eq("target_id", id);
+  }
   for (const id of cleanup.messageIds) {
     await service.from("messages").delete().eq("id", id);
   }

@@ -99,6 +99,57 @@ export const VERIFICATION_KIND_LABELS: Record<VerificationKindValue, string> = {
   business_permit: "Business permit",
 };
 
+export const REPORT_TARGET_VALUES = ["job", "profile", "message"] as const;
+
+export type ReportTargetValue = (typeof REPORT_TARGET_VALUES)[number];
+
+export const REPORT_TARGET_LABELS: Record<ReportTargetValue, string> = {
+  job: "Job",
+  profile: "Profile",
+  message: "Message",
+};
+
+export const REPORT_STATUS_VALUES = [
+  "open",
+  "reviewed",
+  "dismissed",
+  "actioned",
+] as const;
+
+export type ReportStatusValue = (typeof REPORT_STATUS_VALUES)[number];
+
+export const REPORT_STATUS_LABELS: Record<ReportStatusValue, string> = {
+  open: "Open",
+  reviewed: "Reviewed",
+  dismissed: "Dismissed",
+  actioned: "Actioned",
+};
+
+export const DISPUTE_RESOLUTION_VALUES = [
+  "release_worker",
+  "refund_requester",
+  "split",
+] as const;
+
+export type DisputeResolutionValue =
+  (typeof DISPUTE_RESOLUTION_VALUES)[number];
+
+export const DISPUTE_RESOLUTION_LABELS: Record<
+  DisputeResolutionValue,
+  string
+> = {
+  release_worker: "Release to worker",
+  refund_requester: "Refund requester",
+  split: "Split",
+};
+
+export const ADMIN_AUDIT_ACTION_LABELS: Record<string, string> = {
+  approve_verification: "Approved verification",
+  reject_verification: "Rejected verification",
+  resolve_dispute: "Resolved dispute",
+  resolve_report: "Resolved report",
+};
+
 export const DEMO_ACCOUNTS = [
   {
     key: "student",

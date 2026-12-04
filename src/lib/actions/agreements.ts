@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/queries";
+import { httpUrl } from "@/lib/validation";
 
 function errorRedirect(path: string, message: string) {
   redirect(`${path}?error=${encodeURIComponent(message)}`);
@@ -50,6 +51,20 @@ export async function submitWork(formData: FormData) {
     errorRedirect(
       `/agreements/${agreementId}`,
       "Add a link to the completed work.",
+    );
+  }
+
+  if (!httpUrl.safeParse(submissionUrl).success) {
+    errorRedirect(
+      `/agreements/${agreementId}`,
+      "Use an http(s) link to the completed work.",
+    );
+  }
+
+  if (submissionNotes.length > 2000) {
+    errorRedirect(
+      `/agreements/${agreementId}`,
+      "Keep the submission note under 2000 characters.",
     );
   }
 

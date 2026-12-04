@@ -1,7 +1,7 @@
 # OddJobs Web App Revamp Plan
 
 **Project:** oddjobs.joalvergs.tech · BCA172 Technopreneurship
-**Status:** Phase 0 and Phase 1 implemented in `oddjobs-v3`; Phase 2 next
+**Status:** Phases 0–4 implemented in `oddjobs-v3`; Phase 5 code, docs, and manual smoke checks complete. The new Supabase project is migrated and seeded, `rls:test` plus `flow:test` pass, and the app is deployed to Vercel. Only the `v3.oddjobs.joalvergs.tech` DNS record remains.
 **Repo:** https://github.com/oddjobs-org/oddjobs-v3
 **Product truth:** `PRODUCT.md`
 **Visual reference:** `docs/brochure/oddjobs-brochure-mock-outside.png`, `docs/brochure/oddjobs-brochure-mock-inside.png`
@@ -19,7 +19,7 @@
 | Payments | Simulated only. No gateway, no escrow, no money movement. Every payment surface says so. |
 | Swipe deck | Removed as a separate tab. Replaced by a Quick Apply action inside Jobs. |
 | Crawler | Keep the existing API and safety invariants. Remove the landing-page marketing block; no user-facing importer in this revamp. |
-| Hosting | Existing Vercel project. New Supabase project in `ap-southeast-1` (Singapore), free tier. |
+| Hosting | New Vercel project `oddjobs-v3`; new Supabase project in `ap-southeast-2` (Sydney), free tier. |
 
 ---
 
@@ -604,7 +604,7 @@ Estimates assume one developer. They are estimates, not commitments.
 
 - Confirm `PRODUCT.md`; choose display font (Poppins vs Montserrat) against the logo.
 - Produce the OddJobs SVG lockup and icon set; generate favicons/PWA icons.
-- Create the Supabase project `oddjobs` in `ap-southeast-1` under the existing free org (or a new OddJobs org). Cost: $0 on free tier.
+- Create the Supabase project `oddjobs` in `ap-southeast-2` under the free org. Cost: $0 on the free tier.
 - Add `@supabase/supabase-js`, `@supabase/ssr`, `zod`; pin versions; commit lockfile.
 - Add `src/lib/supabase/{client,server,proxy}.ts`, `src/proxy.ts`, and `.env.example`.
 - Create the route shell and design tokens; remove glass/glow helpers from new components.

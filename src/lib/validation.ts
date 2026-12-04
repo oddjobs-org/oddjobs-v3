@@ -3,7 +3,10 @@ import {
   BARANGAYS,
   BUDGET_UNIT_VALUES,
   CATEGORY_VALUES,
+  DISPUTE_RESOLUTION_VALUES,
   JOB_TYPE_VALUES,
+  REPORT_STATUS_VALUES,
+  REPORT_TARGET_VALUES,
   ROLE_VALUES,
   VERIFICATION_KIND_VALUES,
 } from "./constants";
@@ -14,8 +17,12 @@ const optionalText = z
   .optional()
   .transform((value) => value || null);
 
+const httpUrl = z
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value), "Use an http(s) URL.");
+
 const optionalUrl = z
-  .union([z.literal(""), z.url()])
+  .union([z.literal(""), httpUrl])
   .optional()
   .transform((value) => value || null);
 
@@ -125,6 +132,39 @@ export const verificationSchema = z.object({
     .max(40, "Use 40 characters or fewer."),
   document_url: optionalUrl,
 });
+
+export const reportSchema = z.object({
+  target_type: z.enum(REPORT_TARGET_VALUES),
+  target_id: z.uuid("Choose a valid item to report."),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Describe the issue in at least 10 characters.")
+    .max(1000, "Use 1000 characters or fewer."),
+});
+
+export const rejectVerificationSchema = z.object({
+  request_id: z.uuid(),
+  notes: z
+    .string()
+    .trim()
+    .min(3, "Tell the member what needs fixing.")
+    .max(1000, "Use 1000 characters or fewer."),
+});
+
+export const resolveDisputeSchema = z.object({
+  dispute_id: z.uuid(),
+  resolution: z.enum(DISPUTE_RESOLUTION_VALUES),
+});
+
+export const resolveReportSchema = z.object({
+  report_id: z.uuid(),
+  status: z.enum(REPORT_STATUS_VALUES).refine((value) => value !== "open", {
+    message: "Choose a resolution status.",
+  }),
+});
+
+export { httpUrl };
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;

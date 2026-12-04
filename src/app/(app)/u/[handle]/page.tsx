@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 import { startConversation } from "@/lib/actions/messages";
 import { Avatar } from "@/components/profile/Avatar";
 import { JobCard } from "@/components/jobs/JobCard";
+import { ReportForm } from "@/components/moderation/ReportForm";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -161,6 +162,14 @@ export default async function PublicProfilePage({
           )}
         </div>
       </Card>
+
+      {!isSelf && userId ? (
+        <ReportForm
+          targetType="profile"
+          targetId={profile.id}
+          label="Report this member"
+        />
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="font-display text-2xl font-bold">Reviews</h2>
