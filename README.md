@@ -164,9 +164,9 @@ For a fresh environment:
 5. Keep email confirmation disabled for the demo, or document the change.
 6. Deploy the schema before the app; keep the previous deployment as rollback.
 
-The current production deployment was uploaded with `vercel --prod`. The
-Vercel Git integration still needs the GitHub app to grant
-`oddjobs-org/oddjobs-v3`; until then, use the same CLI deploy after each push.
+The Vercel project is connected to `oddjobs-org/oddjobs-v3`; pushes to `main`
+deploy production automatically. The first deployment was uploaded with
+`vercel --prod`, and subsequent pushes use the Git integration.
 
 The Supabase free tier can pause after inactivity. Wake the project before a
 demo.
