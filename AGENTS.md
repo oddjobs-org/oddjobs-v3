@@ -31,14 +31,16 @@ movement, custody, or protection.
 
 ```bash
 npm ci
-npm run dev       # next dev --turbopack
-npm run build     # next build
-npm run start     # next start
-npm run lint      # eslint src public/sw.js
-npm run seed      # demo users + synthetic marketplace data
-npm run rls:test  # deny-path checks against the seeded project
-npm run flow:test # agreement flow checks against the seeded project
-npx tsc --noEmit  # strict type check
+npm run dev          # next dev --turbopack
+npm run dev:webpack  # fallback when Turbopack font resolution fails
+npm run build        # next build
+npm run start        # next start
+npm run lint         # eslint src public/sw.js
+npm run seed         # demo users + synthetic marketplace data
+npm run rls:test     # deny-path checks against the seeded project
+npm run flow:test    # agreement flow checks against the seeded project
+npm run e2e          # Playwright smoke + marketplace flow
+npx tsc --noEmit     # strict type check
 ```
 
 `npm run lint` is scoped on purpose. Do **not** change it to `eslint .`
@@ -51,8 +53,10 @@ Required release gates:
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
-Run `rls:test` and `flow:test` after any schema, policy, RPC, or seed change.
-They require `.env.local` with the service role key.
+Run `rls:test`, `flow:test`, and `e2e` after any schema, policy, RPC, seed, or
+core-flow change. They require `.env.local` with the service role key. Playwright
+reuses a running `localhost:3000` or starts `dev:webpack`; the marketplace test
+creates and deletes its own job.
 
 ---
 

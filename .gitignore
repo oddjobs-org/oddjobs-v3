@@ -40,6 +40,11 @@ supabase/.temp/
 # vercel
 .vercel
 
+# playwright
+/playwright-report/
+/test-results/
+/blob-report/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

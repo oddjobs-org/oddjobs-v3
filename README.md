@@ -91,14 +91,20 @@ npm run lint
 npm run build
 npm run rls:test
 npm run flow:test
+npm run e2e
 ```
 
-`rls:test` and `flow:test` require a seeded project plus
+`rls:test`, `flow:test`, and `e2e` require a seeded project plus
 `SUPABASE_SERVICE_ROLE_KEY`. `rls:test` checks the deny paths for every table
 and RPC, including the admin queue and audit log.
 
-There is no unit-test framework. The required gates before a release are
-`tsc`, `lint`, `build`, `rls:test`, and `flow:test`.
+`e2e` runs Playwright against `http://localhost:3000`. It reuses a running dev
+server or starts `dev:webpack`. The marketplace test creates a uniquely named
+job, applies, accepts it, then deletes the job and its conversation. Artifacts
+land in gitignored `test-results/` and `playwright-report/`.
+
+The required gates before a release are `tsc`, `lint`, `build`, `rls:test`,
+`flow:test`, and `e2e`.
 
 ---
 
